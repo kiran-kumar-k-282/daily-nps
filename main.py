@@ -20,7 +20,7 @@ def get_nse_data():
     })
 
     home_url = 'https://www.nseindia.com'
-    block_deals_url = 'https://www.nseindia.com/api/block-deals'
+    block_deals_url = 'https://www.nseindia.com/api/market-data/block-deal-watch'
 
     try:
         # కుకీలు సెట్ చేయడానికి హోమ్ పేజీ ని విజిట్ చేయడం ముఖ్యం
