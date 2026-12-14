@@ -14,23 +14,28 @@ def get_nse_data():
         ),
         'Accept': 'application/json, text/javascript, */*; q=0.01',
         'Accept-Language': 'en-US,en;q=0.9',
-        'Referer': 'https://www.nseindia.com/market-data/bulk-deals',
+        'Referer': (
+            'https://www.nseindia.com/market-data/bulk-deals'
+        )
     })
 
-    # కుకీలు సెట్ చేయడానికి ముందుగా హోమ్ పేజీని విజిట్ చేయడం ముఖ్యం
-    session.get('https://www.nseindia.com')
-
-    url = 'https://www.nseindia.com/api/block-deals'
+    home_url = 'https://www.nseindia.com'
+    block_deals_url = 'https://www.nseindia.com/api/block-deals'
 
     try:
-        response = session.get(url)
+        # కుకీలు సెట్ చేయడానికి హోమ్ పేజీ ని విజిట్ చేయడం ముఖ్యం
+        session.get(home_url)
+
+        response = session.get(block_deals_url)
+
         if response.status_code == 200:
-            return response.json()  # డేటా విజయవంతంగా వచ్చింది
+            return response.json()
         else:
             return (
-                f'డేటా పొందడంలో సమస్య వచ్చింది. Status:'
-                f' {response.status_code}'
+                f'డేటా పొందడంలో సమస్య వచ్చింది. '
+                f'Status Code: {response.status_code}, URL: {block_deals_url}'
             )
+
     except Exception as e:
         return f'లోపం జరిగింది: {e}'
 
@@ -49,12 +54,8 @@ def send_telegram_message(message):
 def main():
     nse_data = get_nse_data()
 
-    # డేటా డిక్షనరీ రూపంలో ఉంటే, సింపుల్ మెసేజ్‌గా మలచాలి లేదా పూర్తి సమాచారం పంపాలి
     if isinstance(nse_data, dict):
-        # ఉదాహరణకు డేటా లోని కీలను ప్రింట్ చేయడం లేదా ఫిల్టర్ చేయడం
-        message = (
-            'NSE నుండి బల్క్ డీల్స్ డేటా విజయవంతంగా సేకరించబడింది.'
-        )
+        message = 'NSE నుండి బల్క్ డీల్స్ డేటా విజయవంతంగా సేకరించబడింది.'
     else:
         message = nse_data
 
