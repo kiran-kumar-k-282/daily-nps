@@ -6,22 +6,26 @@ CHAT_ID = '6115268506'
 
 
 def get_nse_data():
-    # ఇది ఒక ఉదాహరణ URL, NSE నుండి డేటా పొందడానికి సరైన API ఎండ్‌పాయింట్ వాడాలి
+    session = requests.Session()
+    session.headers.update({
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': 'application/json, text/javascript, */*; q=0.01',
+        'Accept-Language': 'en-US,en;q=0.5',
+    })
+    
     url = 'https://www.nseindia.com/api/live-market'
-
-    headers = {
-        'User-Agent': 'Mozilla/5.0'
-    }
-
     try:
-        response = requests.get(url, headers=headers)
+        # First request to establish session cookies
+        session.get('https://www.nseindia.com')
+        
+        response = session.get(url)
         if response.status_code == 200:
-            return "డేటా సేకరించబడింది."  # ఇక్కడ మీ ప్రాసెసింగ్ లాజిక్ ఉంటుంది
+            # ఇక్కడ డేటాను ప్రాసెస్ చేసి ముఖ్యమైన సమాచారం తీయాలి
+            return "డేటా విజయవంతంగా సేకరించబడింది."
         else:
-            return "డేటా పొందడంలో సమస్య వచ్చింది."
+            return f"డేటా పొందడంలో సమస్య వచ్చింది. Status: {response.status_code}"
     except Exception as e:
         return f"లోపం జరిగింది: {e}"
-
 
 def send_telegram_message(message):
     api_url = f'https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage'
@@ -31,11 +35,9 @@ def send_telegram_message(message):
     }
     requests.post(api_url, data=payload)
 
-
 def main():
     nse_message = get_nse_data()
     send_telegram_message(nse_message)
-
 
 if __name__ == '__main__':
     main()
